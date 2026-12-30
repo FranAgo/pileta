@@ -361,7 +361,12 @@ const quieta=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const fuego=(x,y)=>{if(quieta)return;const c=['#ffd23e','#ff6b5e','#7df0ff','#fff'][Math.floor(Math.random()*4)];for(let i=0;i<14;i++){const a=i/14*6.283,d=i%2?62:38,p=document.createElement('i');p.className='chispa';p.style.cssText=`left:${x}px;top:${y}px;background:${c};--x:${Math.cos(a)*d}px;--y:${Math.sin(a)*d+14}px`;p.onanimationend=()=>p.remove();$('#zona').append(p)}};
 const festejo=async()=>{const z=$('#zona');for(let i=0;i<7;i++){fuego(z.clientWidth*(.15+Math.random()*.7),z.clientHeight*(.1+Math.random()*.5));await espera(260)}};
 $('#zona').addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;const z=$('#zona').getBoundingClientRect();if(e.clientY<$('#agua').getBoundingClientRect().top+20)return fuego(e.clientX-z.left,e.clientY-z.top);const o=document.createElement('i');o.className='onda';o.style.left=e.clientX-z.left+'px';o.style.top=e.clientY-z.top+'px';o.onanimationend=()=>o.remove();$('#zona').append(o)});
-$('#cara').onclick=()=>{if(!ocupada)suelta(['Ey. Cosquillas.','Las manos secas, por favor.','Seguí y te salpico.'][Math.min(cosq++,2)])};
+/* Las primeras tres van en orden; después salen mezcladas y no se repiten hasta que se dicen todas */
+const toques=['Ey. Cosquillas.','Las manos secas, por favor.','Seguí y te salpico.'];
+const masToques=['Ese era mi ojo.','¿Te lavaste las manos?','Ahí no, que está el filtro.','Dejá, que recién me peiné las olas.','Me estás dejando los dedos marcados.','Más a la izquierda. Ahí. Gracias.','¿Vos tocás a todo el mundo así, sin saludar?','Glu.','Pará que me entra agua. Ah, no, soy agua.','Con ese dedo no te metas, ¿eh?','Eso no es un botón. Bueno, sí. Pero no.','El timbre no se toca y la cara tampoco.','Me hiciste pestañear.','Un toque más y te cobro entrada.','Tranqui, guardá algo para el 1ro.','¿No tenés otra cosa para tocar? Tocá el cielo.','Estoy climatizada, no acolchada.','Así empezó el del panzazo.'];
+let mazo=[];
+const alTocar=()=>{if(cosq<toques.length)return toques[cosq++];if(!mazo.length)mazo=[...masToques].sort(()=>Math.random()-.5);return mazo.pop()};
+$('#cara').onclick=()=>{if(!ocupada)suelta(alTocar())};
 
 document.addEventListener('click',e=>{const b=e.target.closest('[data-grupo]');if(!b)return;if(FIESTA.grupo)location.href=FIESTA.grupo;else b.textContent='Acá se abre tu grupo (muestra)'});
 $('#lista').innerHTML=`<div class="clave"><b>${FIESTA.corta}</b>${FIESTA.aclara}<b>${FIESTA.donde}</b>En ${FIESTA.casa}</div>${REGLAS.h}<dl><dt>Llevar</dt><dd>Bebida, toalla, ropa para cambiarte y una bolsa para la ropa mojada</dd><dt>Agua</dt><dd>Climatizada</dd></dl>`;
