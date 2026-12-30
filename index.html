@@ -156,6 +156,12 @@ const bebidas=[
 /* Frases puntuales: se miran antes que los temas sueltos */
 const falta=()=>{const m=Math.round((FIESTA.empieza-Date.now())/6e4);if(m<=0)return Date.now()<FIESTA.termina?'Nada. Es ahora. Traé la toalla.':'Ya pasó. Quedó una ojota sola en el borde.';const h=Math.floor(m/60);return h>=1?`${h===1?'Falta 1 hora':'Faltan '+h+' horas'}. Yo ya estoy lista, no me tengo que vestir.`:`Faltan ${m} minutos. ¿Qué hacés que no estás en camino?`};
 const primero=[
+ /* Invitados con saludo propio */
+ [/\b(gab[iy]+|gabriel|gabrielito|gabito|gabo)\b/,'El jubilado de racing?'],
+ [/\b(noe+|noelia|noeli|noely|noemi|noecita)\b/,'La invitada VIP! Sos una princesa en estos territorios'],
+ [/\b(fabe+l+|fabe+|favel|fabelito|fabelo)\b/,'Salí de este chat, elegiste el crucero antes que yo...'],
+ [/\b(mat+i+|mat+h?ias|mathi|matu|matute|matito)\b/,'HARRY STYLES SOY TU FAN'],
+ [/^(?!.*\bfran(co)?\b).*\b(facu+|facundo|facundito|facuu*|faku|facun)\b/,'EL VIKINGO DEFINITIVO ESTA PRESENTE!'],
  [/\bdonde (dejo|guardo|pongo|me cambio|me visto)\b/,'Preguntales a los chicos cuando llegues. Cerca del borde no, que salpico.'],
  [/\b(gran hermano|reality|netflix|serie|pelicula)\b/,'Yo veo gente en malla haciendo papelones todo el verano. Mejor que eso no hay.'],
  [/\bme (quiero|voy a) matar\b|\bsuicid/,'Epa. Si es un decir, vení y flotá un rato. Si es en serio, hablá hoy con alguien: el 135 atiende.'],
