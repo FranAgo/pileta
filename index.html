@@ -116,7 +116,7 @@ dl{margin:16px 0 18px;display:grid;grid-template-columns:auto 1fr;gap:8px 14px}d
 <script>
 {
 /* ---- Datos de la fiesta: se cambian solo acá ---- */
-const FIESTA={casa:'lo de los Agoglia',donde:'Puan 830',cuando:'Viernes 1 de enero, 2 de la mañana',corta:'Viernes 1/1, 2 AM',aclara:'La noche del 31, después del brindis',empieza:new Date(2027,0,1,2),termina:new Date(2027,0,1,9),grupo:'https://chat.whatsapp.com/Im44f7nqfsQ0PnOSq2iT0r'};
+const FIESTA={casa:'lo de los Agoglia',donde:'Puan 830',cuando:'Viernes 1 de enero, 2 de la mañana',corta:'Viernes 1/1, 2 AM',aclara:'La noche del 31, después del brindis',empieza:new Date(2027,0,1,2),termina:new Date(2027,0,1,8),grupo:'https://chat.whatsapp.com/Im44f7nqfsQ0PnOSq2iT0r'};
 
 const $=s=>document.querySelector(s),msgs=$('#msgs'),ops=$('#ops');
 const espera=ms=>new Promise(r=>setTimeout(r,ms));
@@ -166,7 +166,7 @@ const primero=[
  [/\b(gran hermano|reality|netflix|serie|pelicula)\b/,'Yo veo gente en malla haciendo papelones todo el verano. Mejor que eso no hay.'],
  [/\bme (quiero|voy a) matar\b|\bsuicid/,'Epa. Si es un decir, vení y flotá un rato. Si es en serio, hablá hoy con alguien: el 135 atiende.'],
  [/\b(cuanto falta|falta mucho|cuantas horas)\b/,()=>falta()],
- [/\b(hasta que hora|a que hora termina|cuando termina|cuanto dura|hasta cuando)\b/,'Hasta que se te arruguen los dedos. La hora exacta, preguntala en el grupo.'],
+ [/\b(hasta (que hora|cuando|las)|termina\w*|cuanto dura|dura mucho|hora de (fin|cierre)|a que hora (cierra|corta|se corta|echan)|cuando (cierra|corta))\b/,['Hasta las 7 u 8 de la mañana, ponele. O hasta que se te arruguen los dedos.','7 u 8 de la mañana. Vas a ver salir el sol y te vas a arrepentir de algo.']],
  [/\b(llego (mas )?tarde|voy a llegar tarde|me demoro|se me hace tarde|mas tarde)\b/,'Llegá cuando puedas. Yo no me voy a ningún lado.'],
  [/\b(puedo ir antes|ir antes|llego antes|mas temprano)\b/,'A las 2. Antes estoy haciendo la plancha.'],
  [/\b(buen dia|buenos dias|buenas tardes|buenas noches)\b/,'Buenas. Yo acá, en horario corrido.'],
