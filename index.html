@@ -155,16 +155,90 @@ const bebidas=[
 ];
 /* Frases puntuales: se miran antes que los temas sueltos */
 const falta=()=>{const m=Math.round((FIESTA.empieza-Date.now())/6e4);if(m<=0)return Date.now()<FIESTA.termina?'Nada. Es ahora. Traé la toalla.':'Ya pasó. Quedó una ojota sola en el borde.';const h=Math.floor(m/60);return h>=1?`${h===1?'Falta 1 hora':'Faltan '+h+' horas'}. Yo ya estoy lista, no me tengo que vestir.`:`Faltan ${m} minutos. ¿Qué hacés que no estás en camino?`};
+const DOBLE=/\b(burbuje\w*|adentro tuyo|dentro tuyo|te lleno|llenarte|te la (meto|pongo|doy)|la meto|meterte|meterla|metertela|ponerla|te entro|acab(o|ar|e|arte|amos)|correrme|chorro|manguera|hoyo|agujero|gruesa|tragas|mojadita|mojarte|te mojo|penetr\w*|cabalg\w*|montarte|lam(er|erte|eme|ida)|mam(ar|ada|ame)|petes?|paja|pajero|orgia|trio|swinger|nalgas?|tu cola|la goma|ojete|gem(ir|is|idos?)|excit\w*|sexy|hot|perra|zorra|trola|preservativos?|condon\w*|forros|lubricante|69|only ?fans|porno|tanga|sexo|sexual\w*|coge\w*|cojo|garch\w*|curtir|chapar|transar|chupa(me|la|mela|rte|r)?|pija|pijas?|chota|poronga|pito|verga|tetas?|culo|orto|en bolas con vos|desnudate|sacate la)\b/;
+let dobles=0,anterior='';
 const primero=[
+ [/\bme (quiero|voy a) matar\b|\bsuicid/,'Epa. Si es un decir, vení y flotá un rato. Si es en serio, hablá hoy con alguien: el 135 atiende.'],
+ /* BTS: no los banca nunca */
+ [/\b(bts|b t s|bangtan\w*|army|armys|k ?pop\w*|jung ?kook\w*|jimin|namjoon|suga|yoongi|j ?hope|hoseok|jin|seokjin|taehyung|tae|kookie|dynamite|permission to dance|blackpink|stray kids)\b|^(v|rm)$/,['¿BTS? Malísimos. Prefiero el ruido del filtro.','Son siete y no hacen uno.','Los escuché una vez. Me tapé con la lona yo sola.','No los banco. Y eso que yo banco gente con medias.','Si ponés BTS, me vacío.','Tanta coreografía y ninguno sabe tirarse de bomba.','Una vez sonó Dynamite y se me cortó el agua. No fue casualidad.','Horribles. El cloro me irrita menos.','Me preguntás por BTS y me baja la temperatura. A mí, que soy climatizada.','ARMY acá no. Acá, escuadrón de reposera.']],
  /* Invitados con saludo propio */
  [/\b(gab[iy]+|gabriel|gabrielito|gabito|gabo)\b/,'El jubilado de racing?'],
  [/\b(noe+|noelia|noeli|noely|noemi|noecita)\b/,'La invitada VIP! Sos una princesa en estos territorios'],
  [/\b(fabe+l+|fabe+|favel|fabelito|fabelo)\b/,'Salí de este chat, elegiste el crucero antes que yo...'],
  [/\b(mat+i+|mat+h?ias|mathi|matu|matute|matito)\b/,'HARRY STYLES SOY TU FAN'],
  [/^(?!.*\bfran(co)?\b).*\b(facu+|facundo|facundito|facuu*|faku|facun)\b/,'EL VIKINGO DEFINITIVO ESTA PRESENTE!'],
+ [/\b(me llamo|mi nombre es)\b/,'Un gusto. Te voy a reconocer por la malla.'],
+ /* Trampas y frases que usa todo el mundo: se las ve venir */
+ [/\b(conoces a|conoces al|sabes quien (vino|murio|llamo|pregunto por vos)|te manda saludos|te mando saludos|adivina quien)\b/,['No voy a preguntar «¿quién?». Ya me agarraron con esa.','Sé cómo termina ese chiste. Mal, para el que pregunta.']],
+ [/^(trece|13|cinco|5|once|11|doce|12|decime trece|deci trece|deci cinco)$/,'Ya sé con qué rima. No.'],
+ [/\b(deci|repeti|decime|repetime) (conmigo|esto|algo|trece|cinco|pija|leche)\b/,'No repito nada. Así empiezan las capturas.'],
+ [/\bel que (lee|lea|lo lee)\b/,'El que lee trae hielo.'],
+ [/\b(quien te conoce|no te conoce nadie|no existis|ni tu casa)\b/,'Los vecinos. De oído.'],
+ [/\b(lloreria|llorona|lloras|llora|a llorar)\b/,'Si lloro, sube el nivel y se mojan las reposeras.'],
+ [/\b(vende ?humo|humo|humos|fantasma|bajale|agrandada|chamuyo|chamuyera|verso|versera)\b/,'Humo no: vapor. Estoy climatizada.'],
+ [/\b(domad[oa]s?|te dome|te domaron|domar|doma)\b/,'A mí no me doma nadie. Me nivelan, a lo sumo.'],
+ [/\b(tres empanadas|3 empanadas)\b/,'Tres empanadas para toda esa gente. Hacé la cuenta.'],
+ [/\by candela\b|\by la moto\b/,'La moto, lejos del borde.'],
+ [/\b(alto guiso|quince pesos|15 pesos)\b/,'Con 15 pesos no me llenás ni el escalón.'],
+ [/\baca se trabaja\b/,'Acá se flota.'],
+ [/\bes una nena\b/,'Es una pileta.'],
+ [/\b(primer acto|segundo acto|tercer acto)\b/,'Tercer acto: todos al agua. ¿Cómo se llama la obra? Traé toalla.'],
+ [/^mama mama\b/,'Dejá a tu mamá, que a las 2 de la mañana duerme.'],
+ [/\b(que miras bobo|anda pa alla|anda para alla|bobo)\b/,"Andá pa' lo hondo."],
+ [/\b(muchachos|elijo creer|coronados de gloria|dibu|scaloni|tercera|cuarta estrella)\b/,'Yo elijo flotar.'],
+ [/\b(pecho frio|pechofrio|pecha\w*)\b/,'Pecho climatizado.'],
+ [/\b(de que (club|cuadro|equipo) sos|de quien sos hincha|hijos nuestros|sos de (boca|river|racing|independiente|san lorenzo))\b/,['De Natación.','De los que se mojan.']],
+ [/\b(la tenes adentro|adentro la tenes|te la comiste|comela|comeme)\b/,'En enero tuve a veinte adentro. No me asustás.'],
+ [/\b(sigue ladrando|sigan ladrando|ladra\w*)\b/,'Perros no ladran acá. Salpican.'],
+ [/^a que no\b/,'A que sí. Traé toalla.'],
+ [/\b(piedra papel o tijera|piedra papel|cara o ceca)\b/,'Piedra. El papel se me deshace.'],
+ [/\b(captura\w*|screenshot|screen|te expongo|funar?|te funo)\b/,'Mostrales a todos. Pero de mi lado bueno.'],
+ [/\bmate (dulce|amargo)\b|\bcon azucar\b/,'Dulce o amargo, lejos del borde.'],
+ [/\b(facha|facher\w*|fachera|que onda ese|estas buena|estas fuerte|bombon|mamita|mamasita|bebota|diosa|potra)\b/,['Facha y climatización. No todas pueden.','Gracias. Es el cloro.']],
+ [/\b(silbido|fiu fiu|piropo)\b/,'Soy ancha, soy celeste y tengo escalerita. Ya sé.'],
+ /* Doble sentido: contesta seca y no se engancha */
+ [/\b(leche|lechita|lechazo|lechero|yogur)\b/,['Soy intolerante a la lactosa.','Soy pileta, no café con leche.','Lo único blanco que entra acá es el cloro. Y me hace mejor.']],
+ [/\b(juguetes?|juguetito|consolador|vibrador|dildo)\b/,['Patito de goma, sí. Los otros dejalos en tu casa.','Inflables, los que quieras. Que no tengan pilas.','Lo que no flota no entra.']],
+ [DOBLE,['Muchos me prometieron lo mismo. Todos salieron a los diez minutos con los dedos arrugados.','Andá a ducharte antes de entrar. Con agua fría.','Eso tapa el filtro. Y el filtro lo limpia Facundo.','Contale eso a tu psicólogo. Yo soy de material.','Le voy a subir el cloro a esta conversación.','Así no conseguiste ni una pelopincho.','La temperatura la manejo yo, gracias.','Soy apta para todo público. Más o menos.','Mirá que después nos vemos la cara. Bueno, vos la mía.']],
+ [/\b(trolos?|maricon\w*|mogolic\w*|retrasad\w*|down)\b/,'Esa no. Acá entran todos.'],
+ [/\b(gay|lesbiana|trans|bi|hetero|bisexual)\b/,'Acá entran todos. El cloro no pregunta.'],
+ /* Repreguntas sobre lo que ella misma dijo */
+ [/\bfiltro\b/,['El que me limpia. Trabaja más que Franco y Facundo juntos.','Un aparato que hace ruido y sabe demasiado.']],
+ [/\b(curita|de quien era)\b/,'No doy nombres. Pero era de superhéroes.'],
+ [/\bquien (hizo|se hizo|hace) pis\b/,'Va a estar ahí. Es el que dice que el agua está calentita.'],
+ [/\b(tu novio|el limpiafondos|como se llama el|raul)\b/,'Se llama Raúl. Es medio callado.'],
+ [/\bquien es (fernando|fer)\b/,'Viene con coca. Ya lo vas a conocer.'],
+ [/\b(ofendida|ofendiste|enojada|enojaste|te enojas|te ofendes)\b/,['Me preguntaste si estaba fría. A MÍ.','Se me pasa cuando digas que venís.']],
+ [/\b(ortiva|mala onda|cortada|amarga|antipatica|seca|fria como)\b/,'Seré muchas cosas. Fría, nunca.'],
+ [/\bpanzazo\b.*\b(quien|cual)\b|\b(quien|cual)\b.*\bpanzazo\b/,'No lo nombro. El agua no olvida, pero es discreta.'],
+ /* Los que discuten las reglas */
+ [/\b(un poquito|poquito|un vasito|una sola|solo una|un trago|un sorbo|escondid[oa]|a escondidas|sin que se den cuenta|nadie se entera)\b/,'Te veo. Estoy abajo tuyo.'],
+ [/\bvas(o|os|ito) de plastico|\b(termo|botella|lata|petaca)\b/,'Buen intento. Afuera también.'],
+ [/\b(como que|por que) no\b.*\b(tomar|alcohol|escabi\w*|birra|fernet|vino|beber|chupar)\b|\bno (puedo|se puede) (tomar|escabiar|beber)\b/,['Poder, podés. Afuera. Adentro mío no, que hay agua, hay vidrio y hay gente que no mide.','Porque el que toma adentro después me usa de cama. Y no soy cama.']],
+ [/\b(voy|vengo|caigo|llego) (en pedo|borrach\w+|mamad\w+|escabiad\w+|puest\w+)\b/,'Si llegás muy puesto, arrancás por la reposera. Yo te espero.'],
+ [/\b(como que|por que) no\b.*\btimbre\b|\b(toco|voy a tocar) timbre igual\b|\btimbre igual\b/,'Porque son las 2 de la mañana. Si tocás igual, yo me hago la dormida.'],
+ [/^como que\b/,'Como leíste. Las reglas las puse yo, que soy la que pone el agua.'],
+ /* Logística que seguro preguntan */
+ [/\b(cuantos grados|a cuanto (esta|estas)|que temperatura|tus grados)\b/,'Una dama no dice sus grados. Climatizada.'],
+ [/\b(queda\w* a dormir|quedo a dormir|dormir ahi|dormir alla|puedo dormir)\b/,'Flotando, sí. En una cama, preguntales a Franco o a Facundo.'],
+ [/\b(suspend\w*|se hace igual|si llueve)\b/,'Si cambia algo, lo avisan en el grupo. Yo, por mojarme, no me hago problema.'],
+ [/\b(presta\w*|me das) (una )?(toalla|malla|ropa)\b|\bhay toallas?\b/,'Traé la tuya. Compartir toalla es un compromiso.'],
+ [/\b(que bebida|cuanta bebida|que tomo|que llevo de tomar|que llevo para tomar)\b/,'La que vayas a tomar vos. Y hielo, que nunca sobra.'],
+ [/\b(heladera|freezer|parrilla|microondas|cocina)\b/,'Preguntá en el grupo. Yo de la casa conozco el patio.'],
+ [/\b(minas|chicas|pibas|pibes|chabones|levante|solter[oa]s|levantar)\b/,'Hay gente. En malla somos todos igual de vulnerables.'],
+ [/\b(te acordas de mi|me conoces|sabes quien soy|quien soy)\b/,'De cara, no. Si te tirás de bomba, capaz.'],
+ [/^que hora es$/,'Hora de poner la toalla en la mochila.'],
+ /* Más vueltas que le van a buscar */
+ [/\b(tu (vieja|mama|madre|hermana)|la tuya)\b/,'Mi vieja es el Río de la Plata. Respeto.'],
+ [/\bte (tapo|vacio|pincho|rompo|quemo|prendo fuego|lleno de tierra)\b/,'Soy de material. Suerte.'],
+ [/\b(que miras|me miras|me estas mirando|me ves)\b/,'Miro todo. Tengo tiempo y dos luces.'],
+ [/\b(que comes|que desayunas|que almorzas)\b/,'Cloro. Dos veces por semana.'],
+ [/\b(cuanto pesas|cuantos litros)\b/,'En litros, una barbaridad. Y bien llevada.'],
+ [/\b(no tenes boca|tu boca|donde esta tu boca)\b/,'Y mirá todo lo que hablo.'],
+ [/\b(nashe|basad[oa]|god|aura|six seven|cringe|skibidi|slay|random)\b/,'No sé qué dijiste, pero me sentí vieja.'],
+ [/\b(contame algo|decime algo|habla(me)?|sorprendeme|di algo)\b/,'Una vez flotó una curita. Esa es la más larga que tengo.'],
  [/\bdonde (dejo|guardo|pongo|me cambio|me visto)\b/,'Preguntales a los chicos cuando llegues. Cerca del borde no, que salpico.'],
  [/\b(gran hermano|reality|netflix|serie|pelicula)\b/,'Yo veo gente en malla haciendo papelones todo el verano. Mejor que eso no hay.'],
- [/\bme (quiero|voy a) matar\b|\bsuicid/,'Epa. Si es un decir, vení y flotá un rato. Si es en serio, hablá hoy con alguien: el 135 atiende.'],
  [/\b(cuanto falta|falta mucho|cuantas horas)\b/,()=>falta()],
  [/\b(hasta (que hora|cuando|las)|termina\w*|cuanto dura|dura mucho|hora de (fin|cierre)|a que hora (cierra|corta|se corta|echan)|cuando (cierra|corta))\b/,['Hasta las 7 u 8 de la mañana, ponele. O hasta que se te arruguen los dedos.','7 u 8 de la mañana. Vas a ver salir el sol y te vas a arrepentir de algo.']],
  [/\b(llego (mas )?tarde|voy a llegar tarde|me demoro|se me hace tarde|mas tarde)\b/,'Llegá cuando puedas. Yo no me voy a ningún lado.'],
@@ -191,8 +265,6 @@ const primero=[
  [/\b(te extran\w*|extrane)\b/,'Yo también. No lo digas mucho.'],
  [/\b(beso|besos|besito|abrazo|abrazame)\b/,'Dale, pero te mojo entero.'],
  [/\b(nudes?|pack|pasa foto|manda foto|mandame (una )?foto|tu foto)\b/,'La de arriba es mi mejor foto. Me agarró pestañeando.'],
- [/\b(sexo|coger|garchar|curtir|chapar|transar)\b/,'Acá no. El filtro tiene un límite y yo también.'],
- [/\b(chupa\w*|pija|chota|pito|verga|tetas?|culo|orto)\b/,'Con este cloro no te conviene.'],
  [/\b(caca|cagar|cago|cague|pedos?|gases)\b/,'Las burbujas se ven, eh. Te aviso nomás.'],
  [/\b(cuantos anos|que edad|tu edad|tu cumple|cumpleanos)\b/,'A una pileta eso no se le pregunta.'],
  [/\b(quien sos|como te llamas|tu nombre|que sos)\b/,'La Pileta. Pile, para los que saludan.'],
@@ -230,7 +302,7 @@ const primero=[
 const sabe=[
  ...primero,
  [/\b(sos|estas|eres|serias) (re |muy |un poco )?(feliz|contenta|triste)\b|\bfelicidad\b/,['Estoy climatizada. Es lo más parecido que hay.','En enero, sí. En julio no me preguntes.']],
- [/\b(timbre|portero|llegue|abrime|abran|como entro|entrar|numero|telefono|llamar|llamo|llamarte)\b/,'El timbre no, por favor. Llamá a Franco o a Facundo: los dos están en el grupo.'],
+ [/\b(timbre|portero|llegue|abrime|abran|como entro|entrar|numero|telefono|llamar|a quien llamo|llamarte)\b/,'El timbre no, por favor. Llamá a Franco o a Facundo: los dos están en el grupo.'],
  [/\b(franco|fran|facundo|facu|agoglia|hermanos)\b/,['Son hermanos. Uno me limpia y el otro dice que me limpia. No voy a decir cuál.','Franco y Facundo. Los vi en malla a los dos. No me hagas hablar.']],
  [/\b(ano nuevo|fin de ano|feliz ano|felices fiestas|feliz 2027|2027)\b/,'Feliz año. Yo arranco igual que terminé: mojada.'],
  [/\b(cohetes?|petardos?|pirotecnia|fuegos artificiales|canitas?|bengalas?)\b/,'Los fuegos los pongo yo. Tocá el cielo.'],
@@ -307,6 +379,7 @@ const sabe=[
  [/^(ok|oka|okey|okay|ah|aja|mm+|genial|buenisimo|listo|perfecto|joya|barbaro|excelente|copado|piola|que bueno)$/,()=>etapa==='si'?'Nos vemos en el agua.':'Buenísimo. ¿Entonces venís?'],
  [/^(que|como|eh|perdon que|que decis)$/,'Lo que leíste. Tengo el agua clara.'],
  [/\bpor ?que\b/,['Porque sí. Soy una pileta, no un tutorial.','Buena pregunta. Me la voy a llevar al fondo.']],
+ [/\b(puedo|se puede) (llevar|traer|meter)\b(?!.*\b(toalla|bolsa|ropa)\b)/,'Si no mancha, no pincha y no tiene enchufe, sí.'],
  [/\b(llevo|llevar|traer|traigo|toalla|bolsa|ropa)\b/,'Bebida, toalla, ropa para cambiarte y una bolsa para la ropa mojada. La bolsa se la olvidan todos.'],
  [/^(hola|holi|holis|buenas|ey|che|que onda|como estas)\b/,['Acá, quieta. ¿Vos?','Hola de nuevo. Qué insistente.','Ya nos saludamos, pero me gusta.']]
 ];
@@ -333,6 +406,12 @@ async function suelta(m){const t=turno;traba(true);if(await dice([].concat(m),t)
 /* Agregado: si te quedás callado, lo nota (una sola vez) */
 function reloj(){clearTimeout(quieto);if(!yaPenso&&etapa!=='si')quieto=setTimeout(()=>{if(ocupada||$('#txt').value||$('#datos').open)return reloj();yaPenso=true;suelta('Te leo pensar.')},20000)}
 
+const eco=['¿{}? Primera vez que me lo piden. Y mirá que me pidieron cosas.','De «{}» no sé nada. De cloro, lo que quieras.','«{}». Me lo llevo al fondo y lo pienso.','Le pregunté al filtro por «{}». Hizo un ruido raro.','No me enseñaron «{}». Me enseñaron a estar quieta.','¿Y qué tiene que ver «{}» con una pileta climatizada?'];
+let ne=Math.floor(Math.random()*eco.length);
+const comunes=/^(como|para|pero|porque|cuando|donde|quien|cual|cuales|este|esta|esto|estos|estas|tengo|tiene|tienen|tenes|puedo|puede|podes|quiero|quiere|queres|hacer|hace|haces|sobre|entonces|tambien|todos|todas|todo|nada|algo|mucho|muy|mas|menos|ahora|despues|antes|siempre|nunca|vamos|vas|van|sos|son|estoy|seria|hola|decime|contame|dame|bueno)$/;
+const noEntiendo=(x,q)=>{if(q===anterior)return ['Ya me lo dijiste. Sigo sin entender, pero valoro la insistencia.','Otra vez. Escribilo distinto, a ver si flota.'][n++%2];
+ const p=(x.match(/\p{L}{5,14}/gu)||[]).filter(w=>!comunes.test(llano(w))).sort((a,b)=>b.length-a.length)[0];
+ return p&&n++%3?eco[ne++%eco.length].replace('{}',p.toLowerCase()).replace(/^¿(.)/,(m,c)=>'¿'+c.toUpperCase()):nose[n%nose.length]};
 $('#f').onsubmit=e=>{e.preventDefault();const c=$('#txt'),x=c.value.trim();if(!x||ocupada)return;c.value='';tuya(x);const q=llano(x);
  /* Lo que piden de verdad va primero: el link, la info o las reglas. Sin chistes de por medio. */
  if(/\b(direc+ion\w*|direcion|dire|domicilio|ubicacion|ubi|mapa|maps|gps|calle|altura|barrio|zona|adonde|donde (es|queda|esta|voy|vivis|viven|vives)|como llego|puan)\b/.test(q))return suelta('En '+FIESTA.casa+', '+FIESTA.donde+'. De acá no me muevo.');
@@ -349,7 +428,8 @@ $('#f').onsubmit=e=>{e.preventDefault();const c=$('#txt'),x=c.value.trim();if(!x
   if(/^no (puedo ir|voy a ir|voy a poder)\b/.test(q)||/^(no|nono|no no|nop|nah|no voy|no voy a ir|no puedo|no puedo ir|no creo|no llego|no quiero|no quiero ir|imposible|paso|no gracias|ni en pedo|ni en pedo voy|ni ahi|ni loc[oa])$/.test(q))return habla(etapa==='no'||etapa==='chau'?'chau':'no')}
  if(!/[a-z0-9]/.test(q))return suelta('Muy expresivo. Ahora con letras.');
  if(bebidas.filter(([re])=>re.test(q)).length>2)return suelta('Eso no es una lista, es un prontuario. Todo afuera del agua.');
- const r=sabe.find(([re])=>re.test(q));suelta(!r?nose[n++%nose.length]:typeof r[1]==='function'?r[1]():Array.isArray(r[1])?r[1][(r[2]=(r[2]??-1)+1)%r[1].length]:r[1])};
+ const r=sabe.find(([re])=>re.test(q));const no=r?'':noEntiendo(x,q);anterior=q;if(DOBLE.test(q)&&++dobles===3)$('#estado').textContent='incómoda';
+ suelta(!r?no:typeof r[1]==='function'?r[1]():Array.isArray(r[1])?r[1][(r[2]=(r[2]??-1)+1)%r[1].length]:r[1])};
 /* Celular: el botón de enviar no cierra el teclado, y en iPhone la charla se achica para que el teclado no la tape */
 $('#f [type=submit]').onpointerdown=e=>e.preventDefault();
 const vv=window.visualViewport;
