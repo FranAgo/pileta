@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
+<meta name="robots" content="noindex">
+<title>Te escribe la pileta</title>
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://franago.github.io/pileta/">
+<meta property="og:title" content="La Pileta quiere hablar con vos">
+<meta property="og:description" content="Está climatizada y un poco sola. Contestale.">
+<meta property="og:image" content="https://franago.github.io/pileta/vista-previa.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<link rel="icon" href="icono.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light;--ink:#10283a;--noche:#0b2038;--agua:#2ba9bf;--sol:#ffd45c;--calor:#ffb27a;--alto:#c4301c;--linea:#cddbe0;--suave:#55707d}
+/* Reparto: noche y agua de base, blanco para leer, amarillo solo para datos (fecha, lugar, botón Datos), rojo solo para los dos avisos.
+   Letra: 16 para leer, 20 para el dato clave, 14 para lo secundario. Nada más grande. */
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+body{margin:0;background:#071729;color:var(--ink);font:16px/1.45 'Hanken Grotesk',system-ui,sans-serif}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+#app{position:fixed;inset:0 0 auto;height:100dvh;max-width:480px;margin:auto;touch-action:manipulation;display:flex;flex-direction:column;background:var(--noche);overflow:hidden}
+.top{background:var(--noche);color:#fff;padding:10px 14px;display:flex;gap:12px;align-items:center;z-index:2;border-bottom:1px solid #ffffff1f}
+.top :focus-visible{outline-color:#fff}
+.top div{flex:1}.top b{display:block;font-size:20px;font-weight:700;line-height:1.2}
+.top p{margin:1px 0 0;font-size:15px;line-height:1.3;color:#c3d3df;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#clima{color:var(--calor);font-weight:700}#clima svg{vertical-align:-2px;margin-right:5px}
+#clima path{animation:vapor 1.6s ease-in-out infinite alternate}
+@keyframes vapor{from{transform:translateY(2px)}to{transform:translateY(-2px)}}
+.m.fecha{background:var(--sol)}
+.m.fecha b{display:block;font-size:20px;font-weight:700;line-height:1.25}
+.m.lista{padding-right:18px}
+.m.lista li{font-weight:600}
+.avisos{background:var(--alto);color:#fff;border-radius:14px;padding:2px 14px}
+.aviso{display:flex;gap:12px;align-items:center;padding:12px 0}.aviso+.aviso{border-top:1px solid #ffffff4d}
+.aviso svg{width:34px;height:34px;flex:none}.aviso b{display:block;font-size:17px;font-weight:700;line-height:1.25}.aviso span{font-size:15px;line-height:1.35}
+.m.suelto{align-self:stretch;max-width:none;padding:0;background:none;box-shadow:none}
+#cara{border:0;background:none;padding:0;width:52px;height:52px;border-radius:50%;flex:none;transition:transform .2s}
+#cara:active{transform:scale(.94)}
+#cara svg{display:block}.luz{transition:transform .3s,opacity .3s;transform-box:fill-box;transform-origin:center}
+/* La foto está viva: pestañea (a veces doble), mira a los costados y baja la vista cuando le escribís */
+.parpado,.pupila{transform-box:fill-box;transform-origin:center}
+.parpado{animation:pestanea 9s linear infinite}
+@keyframes pestanea{0%,21%,24%,57%,60%,61.5%,64.5%,100%{transform:none}22.5%,58.5%,63%{transform:scaleY(.08)}}
+.pupila{animation:mira 13s ease-in-out infinite}
+@keyframes mira{0%,30%,48%,72%,88%,100%{transform:none}33%,45%{transform:translateX(-4.5px)}75%,85%{transform:translate(4.5px,-1px)}}
+.olita{animation:olita 2.8s ease-in-out infinite alternate}
+@keyframes olita{from{transform:translateX(-6px)}to{transform:translateX(5px)}}
+#app:has(#txt:focus) .pupila{animation:none;transform:translateY(4.5px)}
+.ofendida .luz{transform:scaleY(.28)}.triste .luz{opacity:.45;transform:translateY(5px) scale(.8)}
+.corto .abajo:has(input:focus) #ops{display:none}.corto form{margin-top:0}
+.corto .top{padding-block:5px}.corto #cara{width:40px;height:40px}
+form #verdatos{background:var(--sol);border-radius:99px;padding:0 18px;font-weight:700;width:auto;height:46px}
+#zona{flex:1;position:relative;overflow:hidden;background:radial-gradient(circle at 84% 13%,#fff6cf 0 20px,#fff6cf00 21px),radial-gradient(circle at 12% 22%,#fff 0 1.5px,#fff0 2px),radial-gradient(circle at 34% 8%,#fff 0 1px,#fff0 2px),radial-gradient(circle at 58% 27%,#fff 0 1.5px,#fff0 2px),radial-gradient(circle at 71% 44%,#fff 0 1px,#fff0 2px),radial-gradient(circle at 22% 52%,#fff 0 1px,#fff0 2px),radial-gradient(circle at 92% 38%,#fff 0 1.5px,#fff0 2px),linear-gradient(var(--noche),#1f4d78)}
+.chispa{position:absolute;width:7px;height:7px;margin:-3px;border-radius:50%;pointer-events:none;animation:chispa .9s cubic-bezier(.1,.7,.4,1) forwards}
+@keyframes chispa{from{transform:none}70%{opacity:1}to{transform:translate(var(--x),var(--y)) scale(.3);opacity:0}}
+#agua{position:absolute;inset:0;transform:translateY(82%);transition:transform 1.6s cubic-bezier(.3,.9,.4,1);pointer-events:none}
+#agua::after{content:"";position:absolute;inset:46px 0 -40px;background:var(--agua)}
+#agua svg{position:absolute;top:0;left:0;width:200%;height:48px;animation:ola 7s linear infinite}
+#agua svg:first-child{animation-duration:11s;animation-direction:reverse;top:-7px;opacity:.5}
+@keyframes ola{to{transform:translateX(-50%)}}
+.onda{position:absolute;width:90px;height:90px;margin:-45px;border:4px solid #fff;border-radius:50%;pointer-events:none;animation:onda .8s ease-out forwards}
+@keyframes onda{from{transform:scale(.1)}to{transform:scale(1.5);opacity:0}}
+#msgs{position:absolute;inset:0;overflow:auto;overscroll-behavior:contain;padding:16px 12px;display:flex;flex-direction:column;gap:8px}
+.m{max-width:84%;padding:9px 13px;border-radius:4px 16px 16px 16px;background:#fff;align-self:flex-start;overflow-wrap:anywhere;flex:none;animation:entra .2s ease-out}
+@keyframes entra{from{transform:translateY(10px)}}
+.m.yo{align-self:flex-end;background:#cdeef4;border-radius:16px 4px 16px 16px}
+.m.esc{letter-spacing:3px;color:var(--suave)}
+.m.grupo{align-self:stretch;max-width:none;border-radius:16px;padding:16px;display:grid;gap:10px;animation:none}
+.m ul{margin:4px 0 0;padding-left:20px}
+.btn{border:0;border-radius:12px;background:#0b7a45;color:#fff;font-weight:700;padding:13px 18px;width:100%}
+.abajo{background:#fff;padding:12px 12px max(12px,env(safe-area-inset-bottom));z-index:2}
+#ops{display:flex;flex-wrap:wrap;gap:8px;transition:opacity .15s}#ops .nota{flex:1}
+#ops[inert]{opacity:.45}
+.op{flex:1 1 auto;border:1px solid var(--linea);background:#fff;border-radius:12px;padding:9px 14px;font-weight:600;transition:background-color .15s}.op:active{background:#e8f5f8}
+.op.voy{background:var(--noche);border-color:var(--noche);color:#fff}
+form{display:flex;gap:8px;margin-top:10px}
+form input{flex:1;border:1px solid #8fa7b2;border-radius:99px;padding:8px 16px;background:#fff}
+form button{border:0;background:var(--noche);border-radius:50%;width:46px;height:46px;flex:none;display:grid;place-items:center}
+.nota{margin:0;font-size:15px;color:var(--suave);text-align:center}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+dialog{border:0;border-radius:18px;padding:20px;width:min(420px,calc(100% - 24px));max-height:calc(100% - 24px);color:var(--ink);background:#fff}
+dialog::backdrop{background:#08303d99}
+dialog h2{margin:0 0 14px;font-size:20px;font-weight:700;line-height:1.2}
+dl{margin:16px 0 18px;display:grid;grid-template-columns:auto 1fr;gap:8px 14px}dt{color:var(--suave)}dd{margin:0;font-weight:600}
+.clave{background:var(--sol);border-radius:14px;padding:12px 14px;margin-bottom:10px;font-size:15px}.clave b{display:block;font-size:20px;font-weight:700;line-height:1.25}.clave b:not(:first-child){margin-top:10px}
+#cerrar{border:0;border-radius:12px;background:var(--noche);color:#fff;font-weight:700;width:100%}
+#denuevo{border:0;background:none;text-decoration:underline;width:100%;margin-top:6px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main id="app">
+<div class="top">
+<button type="button" id="cara" aria-label="Tocar a la pileta"><svg viewBox="0 0 96 96" aria-hidden="true"><defs><clipPath id="cc"><circle cx="48" cy="48" r="48"/></clipPath></defs>
+<g clip-path="url(#cc)"><path d="M0 0h96v96H0z" fill="#d9774f"/><path d="M0 24L96 10v86H0z" fill="#f6efe2"/><path d="M0 35L96 21v75H0z" fill="#1c8ba3"/><path d="M0 43L96 29v67H0z" fill="#2ba9bf"/>
+<path class="olita" d="M50 84q9-6 18 0t18 0 18 0M-6 78q8-5 16 0" fill="none" stroke="#8fdbe6" stroke-width="4" stroke-linecap="round"/>
+<path d="M66 44V17q0-6 5-6t5 6M81 42V15q0-6 5-6t5 6" fill="none" stroke="#fff" stroke-width="4.500" stroke-linecap="round"/>
+<g class="luz"><g class="parpado"><circle cx="30" cy="59" r="12" fill="#86dbe6"/><circle class="pupila" cx="30" cy="59" r="7.500" fill="#fff6d6"/></g></g><g class="luz"><g class="parpado"><circle cx="60" cy="56" r="12" fill="#86dbe6"/><circle class="pupila" cx="60" cy="56" r="7.500" fill="#fff6d6"/></g></g></g></svg></button>
+<div><b>La Pileta</b><p><strong id="clima"><svg width="13" height="15" viewBox="0 0 13 15" aria-hidden="true"><path d="M2.500 13q-2.500-3 0-5.500t0-5.500M6.500 13q-2.500-3 0-5.500t0-5.500M10.500 13q-2.500-3 0-5.500t0-5.500" fill="none" stroke="currentColor" stroke-width="1.600" stroke-linecap="round"/></svg>Climatizada</strong><span aria-hidden="true"> · </span><span id="estado">en línea</span></p></div>
+</div>
+<div id="zona">
+<div id="agua"><svg viewBox="0 0 800 48" preserveAspectRatio="none" aria-hidden="true"><path d="M0 14q50-26 100 0t100 0 100 0 100 0 100 0 100 0 100 0 100 0v34H0z" fill="#2ba9bf"/></svg><svg viewBox="0 0 800 48" preserveAspectRatio="none" aria-hidden="true"><path d="M0 14q50-26 100 0t100 0 100 0 100 0 100 0 100 0 100 0 100 0v34H0z" fill="#2ba9bf"/></svg></div>
+<div id="msgs" role="log" aria-live="polite"></div>
+</div>
+<div class="abajo"><div id="ops"></div>
+<form id="f"><button type="button" id="verdatos">Datos</button><label for="txt" class="sr">Escribile a la pileta</label><input id="txt" type="text" maxlength="120" autocomplete="off" enterkeyhint="send" placeholder="O escribile algo"><button type="submit" aria-label="Enviar mensaje"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M3 11h14M11 5l6 6-6 6" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button></form></div>
+</main>
+<dialog id="datos" aria-labelledby="dt"><h2 id="dt">Pool party de fin de año</h2><div id="lista"></div><button type="button" id="cerrar">Volver con la pileta</button><button type="button" id="denuevo">Empezar de nuevo</button></dialog>
+
+<script>
+{
+/* ---- Datos de la fiesta: se cambian solo acá ---- */
+const FIESTA={casa:'lo de los Agoglia',donde:'Puan 830',cuando:'Viernes 1 de enero, 2 de la mañana',corta:'Viernes 1/1, 2 AM',aclara:'La noche del 31, después del brindis',empieza:new Date(2027,0,1,2),termina:new Date(2027,0,1,9),grupo:'https://chat.whatsapp.com/Im44f7nqfsQ0PnOSq2iT0r'};
+
+const $=s=>document.querySelector(s),msgs=$('#msgs'),ops=$('#ops');
+const espera=ms=>new Promise(r=>setTimeout(r,ms));
+const GRUPO='<button type="button" class="btn" data-grupo>Entrar al grupo de WhatsApp</button>';
+const LISTA={c:'lista',h:'Anotá lo que tenés que traer:<ul><li>Bebida</li><li>Toalla</li><li>Ropa para cambiarte</li><li>Una bolsa para la ropa mojada</li></ul>'};
+const FECHA={c:'fecha',h:`<b>${FIESTA.corta}</b>O sea: el 31 brindás, saludás a tu tía y venís.`};
+/* Los dos avisos van en una sola tarjeta, con el mismo peso */
+const aviso=(dibujo,t,x)=>`<div class="aviso"><svg viewBox="0 0 34 34" fill="none" stroke="#fff" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${dibujo}<path d="M5 5l24 24"/></svg><div><b>${t}</b><span>${x}</span></div></div>`;
+const REGLAS={c:'suelto',h:'<div class="avisos">'+aviso('<path d="M9 7h16l-1 6a7 7 0 0 1-14 0zM17 20v8M12 28h10"/>','Prohibido tomar alcohol en la pileta','O sea, en mí. Con el cloro ya estoy.')+aviso('<path d="M8 24q3-3 3-9a6 6 0 0 1 12 0q0 6 3 9zM15 28q2 2 4 0"/>','No toques timbre','Llamá al celu de Franco o de Facundo.')+'</div>'};
+
+/* ---- La charla original, con el lugar, la fecha y el tema ---- */
+const charla={
+ hola:[['Hola.','Soy la pileta.','La de los Agoglia.'],[['¿Las piletas escriben?','raro'],['Hola, pileta','bien']]],
+ raro:[['Con los dedos mojados, pero sí.','Hay pool party de fin de año y quiero que vengas.',FECHA],[['¿Está fría?','fria'],['¿Qué llevo?','llevo']]],
+ bien:[['Qué educación. La gente entra sin saludar.','Hay pool party de fin de año y quiero que vengas.',FECHA],[['¿Está fría?','fria'],['¿Qué llevo?','llevo']]],
+ fria:[['Estoy CLIMATIZADA.','Me ofende la pregunta, pero te perdono.',LISTA,'Y dos cosas en serio:',REGLAS],[['Voy','si'],['No puedo','no']]],
+ llevo:[[LISTA,'Y dos cosas en serio:',REGLAS,'Ah, y estoy CLIMATIZADA. No es por presumir.'],[['Voy','si'],['No puedo','no']]],
+ no:[['Ah.','No, todo bien.','Me climaticé para nada.'],[['Bueno, voy','si'],['En serio, no puedo','chau']]],
+ chau:[['Entiendo. Voy a estar acá.','Literalmente no me puedo mover.'],[['Me arrepentí, voy','si']]],
+ si:[['Sabía. Se me hizo una olita.',`<b>La Pileta te invita a un grupo</b><span>En ${FIESTA.casa}, ${FIESTA.donde}.<br>${FIESTA.cuando}.</span>${GRUPO}`],[]]
+};
+/* Cuánto sube el agua y cómo está la pileta en cada momento */
+const clima={hola:[18,'en línea',1],raro:[34,'en línea',1],bien:[40,'saludada, por fin',1],fria:[50,'ofendida',0],llevo:[58,'en línea',1],no:[12,'climatizada para nada',-1],chau:[8,'acá, sin moverse',-1],si:[100,'contenta',1]};
+
+/* ---- Agregado: respuestas a lo que le escriban ---- */
+/* Una respuesta puede ser un texto, una función o una lista (va rotando). Gana la primera que coincide. */
+const bebidas=[
+ [/\b(fernet\w*|ferne|fernando|fer|branca)\b/,['¿Fernando viene? Que venga con coca y se quede en el borde.','Fernando no sabe nadar. Afuera, conmigo no.','Otra vez Fernando. Le voy a poner una reposera.']],
+ [/\b(birr\w*|cervez\w*|cerve|chelas?|porron\w*|quilmes|heineken)\b/,['Birra afuera. Acá la única espuma la hago yo.','Dejala en la heladera, que yo estoy climatizada y te la entibio.']],
+ [/\b(vodka|wodka|vodca)\b/,'Transparente como yo. Por eso mismo, lejos: después nadie sabe qué está tomando.'],
+ [/\b(champ\w*|chandon|espumante|sidra|brindis|brindar)\b/,'Burbujas ya tengo. Brindá afuera y después venite.'],
+ [/\b(vino|vinito|tinto|malbec|tetra|clerico|sangria)\b/,'Tinto adentro mío, no. Después parezco una escena del crimen.'],
+ [/\b(gin|gintonic|whisky|wisky|whiscola|ron|tequila|gancia|campari|aperol|daikiri|daiquiri|speed|licor)\b/,'Qué fino. Afuera del agua, tomá lo que quieras.'],
+ [/\b(alcohol|escabi\w*|chupi|tragos?|bebidas?|tomar|mamado|borrach\w*|en pedo)\b/,'Traé lo que quieras tomar. Adentro mío, alcohol no.']
+];
+const sabe=[
+ [/\b(sos|estas|eres|serias) (re |muy |un poco )?(feliz|contenta|triste)\b|\bfelicidad\b/,['Estoy climatizada. Es lo más parecido que hay.','En enero, sí. En julio no me preguntes.']],
+ [/\b(timbre|portero|llegue|abrime|abran|como entro|entrar|numero|telefono|llamar|llamo|llamarte)\b/,'El timbre no, por favor. Llamá a Franco o a Facundo: los dos están en el grupo.'],
+ [/\b(franco|fran|facundo|facu|agoglia|hermanos)\b/,['Son hermanos. Uno me limpia y el otro dice que me limpia. No voy a decir cuál.','Franco y Facundo. Los vi en malla a los dos. No me hagas hablar.']],
+ [/\b(ano nuevo|fin de ano|feliz ano|felices fiestas|feliz 2027|2027)\b/,'Feliz año. Yo arranco igual que terminé: mojada.'],
+ [/\b(cohetes?|petardos?|pirotecnia|fuegos artificiales|canitas?|bengalas?)\b/,'Los fuegos los pongo yo. Tocá el cielo.'],
+ [/\b(sueno|cansad[oa]|dormir|duermo|tarde|madrugada|2 am|temprano|siesta)\b/,'Dormí la siesta el 31. Yo estoy despierta desde que me llenaron.'],
+ [/\b(uvas?|pan dulce|vitel\w*|vittel\w*|turron\w*|garrapinadas?|mantecol)\b/,'Traé, pero lejos del borde. El año pasado encontré una pasa de uva en marzo.'],
+ [/\b(familia|suegr[oa]s?|tias?|tios?|abuel[oa]s?|cena|cenar)\b/,'Cená tranquilo, saludá a todos y a las 2 te espero. Hasta tu tía va a entender.'],
+ [/\b(resaca|promesas?|propositos?|deseos?)\b/,'Mi propósito es el mismo de siempre: que nadie corra por el borde.'],
+ [/\b(mil+e[iy]|miley|javo|cristina|crsitina|crisitna|cristna|cfk|ki?r?i?[csh]{1,3}ner\w*|macri|massa|peron\w*|kicillof|bullrich|casta|libertad|libertari\w*|kukas?|gorilas?|zurdos?|politica|presidente|elecciones|votar|voto)\b/,['De política no hablo. Acá se mete gente de los dos lados y todos hacen pis igual.','Mi único ajuste es el del cloro.','Seguí con eso y te mando a lo hondo.']],
+ [/\b((quien|alguien|gente) vino|vino (alguien|gente|alguno))\b/,'Fijate en el grupo. Yo no soy buchona.'],
+ [/\b(mi ex|tu ex|la ex|el ex)\b/,'Tengo filtro, pero para eso no alcanza.'],
+ [/\b(acompanante|amig[oa]s?|novi[oa]|alguien|perr[oa]|hijos?|primos?|herman[oa]s?)\b/,'Eso preguntáselo al que te invitó. Yo no manejo la lista.'],
+ [/\b(ia|inteligencia artificial|chatgpt|gpt|bot|robot|claude)\b/,'Soy una pileta. Más artificial que eso no soy.'],
+ [/\b(porro|faso|fumar|fumo|cigarrillos?|puchos?|vape)\b/,'No sé de qué me hablás. Pero las cenizas, lejos.'],
+ ...bebidas,
+ [/\b(fri[ao]|helad[ao]|calentit[ao]|caliente|temperatura|climatizad[ao])\b/,'Climatizada. Si querés lo repito, tengo tiempo.'],
+ [/\b(pis|pichi|mear|meo|meas|meada)\b/,'Me doy cuenta. Siempre me doy cuenta.'],
+ [/\b(quien va|quienes|quien mas|cuantos|gente)\b/,'Fijate en el grupo. Yo no soy buchona.'],
+ [/\b(cuando|hora|dia|fecha)\b/,'El 1ro a las 2 de la mañana. La noche del 31, después del brindis. Si caés la noche del 1, ya estoy en pijama.'],
+ [/\b(donde|direccion|puan|llego|queda)\b/,()=>'En '+FIESTA.casa+', '+FIESTA.donde+'. De acá no me muevo.'],
+ [/\b(jugos?|juguito|gaseosas?|coca|cocacola|sprite|fanta|limonada|tang|cepita)\b/,'Alguien sensato. Traé para convidar.'],
+ [/\b(mate|matecito|terere|cafe)\b/,'Mate sí. Pero si se cae la yerba acá adentro, soy sopa.'],
+ [/\b(aguas?|aguita|soda|hielo)\b/,['¿Agua? ¿A mí me decís?','Traete una botella. De la mía no tomes, haceme caso.']],
+ [/\b(asado|comida|comer|choris?|choripan|hamburguesas?|pizza|picada|papitas|milanesas?|helado)\b/,'De comida no sé nada. Lo mío es que esperes un rato antes de meterte.'],
+ [/\b(boca|bostero|river|gallinas?|racing|independiente|san lorenzo|messi|maradona|diego|scaloneta|futbol|mundial)\b/,'De fútbol tampoco. Soy neutral, como el pH.'],
+ [/\b(malla|bikini|sunga|zunga|desnud[oa]s?|en bolas|en culo)\b/,'Con malla. No es negociable.'],
+ [/\b(hongos?|pies|ojotas)\b/,'Ojotas. Y no me cuentes más.'],
+ [/\b(celu|celular|telefono)\b/,'Al celular no lo salva ni el arroz. Dejalo lejos.'],
+ [/\b(plata|cuesta|sale|precio|gratis|dolar\w*|pagar|guita)\b/,'De plata no sé nada. Acá lo único líquido soy yo.'],
+ [/\b(nadar|nado|ahogo|flotar)\b/,'Yo tampoco sé nadar. Nunca me hizo falta.'],
+ [/\b(bomba|bombita|panzazo|tiro|tirarme)\b/,'Avisá antes. Me agarrás distraída y salpico a cualquiera.'],
+ [/\b(lluvia|llueve|llover)\b/,'La lluvia es familia mía. Lejana.'],
+ [/\b(musica|parlante|tema|cumbia)\b/,'Yo pongo el chapoteo.'],
+ [/\b(mar|playa|pelopincho|rio)\b/,'No me hables de esa.'],
+ [/\b(linda|hermosa|amo|quiero|divina)\b/,'Pará que me evaporo.'],
+ [/\b(fea|puta|boluda|tonta|sucia|mierda|forra|pelotuda|concha)\b/,'Peores cosas me dijeron en enero. Y después se metieron igual.'],
+ [/\b(gracias|genia|crack)\b/,'De nada. Secate bien los pies.'],
+ [/(ja){2,}|\bjaj/,'Yo no me río, hago burbujas.'],
+ [/\b(llevo|llevar|traer|traigo|toalla|bolsa|ropa)\b/,'Bebida, toalla, ropa para cambiarte y una bolsa para la ropa mojada. La bolsa se la olvidan todos.'],
+ [/^(hola|buenas|que onda|como estas)\b/,'Acá, quieta. ¿Vos?']
+];
+const nose=['Tengo agua en los oídos. Escribime otra cosa.','No te entendí, pero te dejo flotando.','Eso preguntáselo al bañero.','Soy una pileta. Hasta acá llego.'];
+
+let turno=0,ocupada=false,quieto=0,yaPenso=false,n=0,etapa='hola',cosq=0,vio=false;
+const llano=t=>t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[¿?¡!.,]/g,' ').trim();
+const abajo=()=>{msgs.scrollTop=msgs.scrollHeight};
+const mia=m=>{const h=m.h||m,d=document.createElement('div');d.className='m '+(m.c||(h.includes('data-grupo')?'grupo':''));d.innerHTML=h;msgs.append(d);abajo();return d};
+/* Lo que escribe el invitado va siempre como texto, nunca como HTML */
+const tuya=t=>{const d=document.createElement('div');d.className='m yo';d.textContent=t;msgs.append(d);abajo()};
+const nivel=(v,txt,c)=>{$('#agua').style.transform=`translateY(${v>=100?'-32px':100-v+'%'})`;$('#estado').textContent=txt;$('#cara').className=c>0?'':c<0?'triste':'ofendida'};
+const traba=v=>{ocupada=v;ops.inert=v};
+
+async function dice(lista,t){for(const m of lista){const e=mia('...');e.classList.add('esc');await espera(650);if(t!==turno)return false;e.remove();mia(m)}return true}
+async function habla(k,antes=[]){const t=++turno;etapa=k;ops.innerHTML='';traba(true);nivel(...clima[k]);if(k==='si')festejo();
+ const [ms,rs]=charla[k];if(ms.includes(REGLAS))vio=true;const falta=k==='si'&&!vio?[FECHA,LISTA,REGLAS]:[];
+ if(!await dice([...antes,...falta,...ms],t))return;if(k==='si')vio=true;
+ rs.forEach(([x,sig])=>{const b=document.createElement('button');b.type='button';b.className=sig==='si'?'op voy':'op';b.textContent=x;b.onclick=()=>{tuya(x);habla(sig)};ops.append(b)});
+ if(!rs.length)ops.innerHTML='<p class="nota">La Pileta está haciendo olitas</p>';
+ traba(false);await espera(0);abajo();reloj()}
+async function suelta(m){const t=turno;traba(true);if(await dice([m],t)){traba(false);reloj()}}
+
+/* Agregado: si te quedás callado, lo nota (una sola vez) */
+function reloj(){clearTimeout(quieto);if(!yaPenso&&etapa!=='si')quieto=setTimeout(()=>{if(ocupada||$('#txt').value||$('#datos').open)return reloj();yaPenso=true;suelta('Te leo pensar.')},20000)}
+
+$('#f').onsubmit=e=>{e.preventDefault();const c=$('#txt'),x=c.value.trim();if(!x||ocupada)return;c.value='';tuya(x);const q=llano(x);
+ if(etapa!=='si'){
+  if(/^(si|voy|dale|obvio|de una|si voy|dale voy|bueno|bueno voy|cuenten conmigo)$/.test(q))return habla('si');
+  if(/^(no|no voy|no puedo|paso|no gracias|ni en pedo|ni en pedo voy|ni loc[oa])$/.test(q))return habla(etapa==='no'||etapa==='chau'?'chau':'no')}
+ if(bebidas.filter(([re])=>re.test(q)).length>2)return suelta('Eso no es una lista, es un prontuario. Todo afuera del agua.');
+ const r=sabe.find(([re])=>re.test(q));suelta(!r?nose[n++%nose.length]:typeof r[1]==='function'?r[1]():Array.isArray(r[1])?r[1][(r[2]=(r[2]??-1)+1)%r[1].length]:r[1])};
+/* Celular: el botón de enviar no cierra el teclado, y en iPhone la charla se achica para que el teclado no la tape */
+$('#f [type=submit]').onpointerdown=e=>e.preventDefault();
+const vv=window.visualViewport;
+if(vv){const acomoda=()=>{if(vv.scale>1.01)return;const a=$('#app');a.style.height=vv.height+'px';a.style.top=vv.offsetTop+'px';a.classList.toggle('corto',vv.height<460);abajo()};vv.addEventListener('resize',acomoda);vv.addEventListener('scroll',acomoda)}
+$('#txt').oninput=()=>{if(!ocupada)reloj()};
+
+/* Agregado: tocar el cielo tira fuegos artificiales, tocar el agua hace ondas, tocarle la cara da cosquillas */
+const quieta=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const fuego=(x,y)=>{if(quieta)return;const c=['#ffd23e','#ff6b5e','#7df0ff','#fff'][Math.floor(Math.random()*4)];for(let i=0;i<14;i++){const a=i/14*6.283,d=i%2?62:38,p=document.createElement('i');p.className='chispa';p.style.cssText=`left:${x}px;top:${y}px;background:${c};--x:${Math.cos(a)*d}px;--y:${Math.sin(a)*d+14}px`;p.onanimationend=()=>p.remove();$('#zona').append(p)}};
+const festejo=async()=>{const z=$('#zona');for(let i=0;i<7;i++){fuego(z.clientWidth*(.15+Math.random()*.7),z.clientHeight*(.1+Math.random()*.5));await espera(260)}};
+$('#zona').addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;const z=$('#zona').getBoundingClientRect();if(e.clientY<$('#agua').getBoundingClientRect().top+20)return fuego(e.clientX-z.left,e.clientY-z.top);const o=document.createElement('i');o.className='onda';o.style.left=e.clientX-z.left+'px';o.style.top=e.clientY-z.top+'px';o.onanimationend=()=>o.remove();$('#zona').append(o)});
+$('#cara').onclick=()=>{if(!ocupada)suelta(['Ey. Cosquillas.','Las manos secas, por favor.','Seguí y te salpico.'][Math.min(cosq++,2)])};
+
+document.addEventListener('click',e=>{const b=e.target.closest('[data-grupo]');if(!b)return;if(FIESTA.grupo)location.href=FIESTA.grupo;else b.textContent='Acá se abre tu grupo (muestra)'});
+$('#lista').innerHTML=`<div class="clave"><b>${FIESTA.corta}</b>${FIESTA.aclara}<b>${FIESTA.donde}</b>En ${FIESTA.casa}</div>${REGLAS.h}<dl><dt>Llevar</dt><dd>Bebida, toalla, ropa para cambiarte y una bolsa para la ropa mojada</dd><dt>Agua</dt><dd>Climatizada</dd></dl>`;
+$('#verdatos').onclick=()=>$('#datos').showModal();
+$('#cerrar').onclick=()=>$('#datos').close();
+$('#datos').onclick=e=>{if(e.target===$('#datos'))$('#datos').close()};
+
+/* Agregado: sabe si volviste y si es de madrugada. Queda solo en tu teléfono. */
+const memo={lee(){try{return localStorage.getItem('pileta')}catch{return null}},pone(){try{localStorage.setItem('pileta','1')}catch{}},saca(){try{localStorage.removeItem('pileta')}catch{}}};
+function arranca(){const h=new Date().getHours(),a=[];const ya=Date.now();if(memo.lee())a.push('Volviste. Sabía.');if(ya>=FIESTA.empieza&&ya<FIESTA.termina)a.push('Es AHORA. ¿Qué hacés mirando el celular?');else if(ya>=FIESTA.termina)a.push('Ya fue. Me están sacando el papel picado del filtro.');else if(h>=1&&h<6)a.push('Mirá la hora que es. Yo no tengo párpados, ¿vos?');memo.pone();msgs.innerHTML='';yaPenso=false;cosq=0;vio=false;habla('hola',a)}
+$('#denuevo').onclick=()=>{$('#datos').close();memo.saca();arranca()};
+arranca();
+}
+</script>
+</body>
+</html>
