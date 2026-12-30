@@ -156,6 +156,7 @@ const bebidas=[
 /* Frases puntuales: se miran antes que los temas sueltos */
 const falta=()=>{const m=Math.round((FIESTA.empieza-Date.now())/6e4);if(m<=0)return Date.now()<FIESTA.termina?'Nada. Es ahora. Traé la toalla.':'Ya pasó. Quedó una ojota sola en el borde.';const h=Math.floor(m/60);return h>=1?`${h===1?'Falta 1 hora':'Faltan '+h+' horas'}. Yo ya estoy lista, no me tengo que vestir.`:`Faltan ${m} minutos. ¿Qué hacés que no estás en camino?`};
 const primero=[
+ [/\bdonde (dejo|guardo|pongo|me cambio|me visto)\b/,'Preguntales a los chicos cuando llegues. Cerca del borde no, que salpico.'],
  [/\b(gran hermano|reality|netflix|serie|pelicula)\b/,'Yo veo gente en malla haciendo papelones todo el verano. Mejor que eso no hay.'],
  [/\bme (quiero|voy a) matar\b|\bsuicid/,'Epa. Si es un decir, vení y flotá un rato. Si es en serio, hablá hoy con alguien: el 135 atiende.'],
  [/\b(cuanto falta|falta mucho|cuantas horas)\b/,()=>falta()],
@@ -328,11 +329,11 @@ function reloj(){clearTimeout(quieto);if(!yaPenso&&etapa!=='si')quieto=setTimeou
 
 $('#f').onsubmit=e=>{e.preventDefault();const c=$('#txt'),x=c.value.trim();if(!x||ocupada)return;c.value='';tuya(x);const q=llano(x);
  /* Lo que piden de verdad va primero: el link, la info o las reglas. Sin chistes de por medio. */
- const pideLink=!/^no\b/.test(q)&&/\b(link|links|enlace|unirme|unir|me uno|sumame|sumarme|anotame|anotarme|como me (anoto|sumo|uno)|agregame|agregar|meteme|inscri\w*|invitame|invitacion|quiero (sumarme|unirme)|quiero (ir|entrar)(?! al)|como confirmo|confirmar|confirmo|(al|el|del) grupo|grupo de|pasame el|mandame el)\b/.test(q);
+ if(/\b(direc+ion\w*|direcion|dire|domicilio|ubicacion|ubi|mapa|maps|gps|calle|altura|barrio|zona|adonde|donde (es|queda|esta|voy|vivis|viven|vives)|como llego|puan)\b/.test(q))return suelta('En '+FIESTA.casa+', '+FIESTA.donde+'. De acá no me muevo.');
+ const pideLink=!/^no\b/.test(q)&&/\b(link|links|enlace|unirme|unir|me uno|sumame|sumarme|anotame|anotarme|como me (anoto|sumo|uno)|agregame|agregar|meteme|inscri\w*|invitame|invitacion|quiero (sumarme|unirme)|quiero (ir|entrar)(?! al)|como confirmo|confirmar|confirmo|(al|el|del) grupo|grupo de)\b/.test(q);
  if(pideLink)return etapa==='si'?suelta(['Acá está de nuevo. No lo pierdas.',TARJETA]):habla('si');
  if(/\b(info|informacion|datos|detalles|de que se trata|de que va|que es esto|que onda la fiesta|como es la fiesta|contame de la fiesta|resumen|resumime)\b/.test(q)){vio=true;return suelta([FECHA,'En '+FIESTA.casa+', '+FIESTA.donde+'.',LISTA,REGLAS])}
  if(/\b(reglas?|normas?|prohibid[oa]|que no se puede|permitido)\b/.test(q))return suelta(['Son dos. No pido tanto.',REGLAS]);
- if(/\b(ubicacion|mapa|maps|como llego)\b/.test(q))return suelta('En '+FIESTA.casa+', '+FIESTA.donde+'. De acá no me muevo.');
  if(/\b(quien (me )?invita|quienes invitan|quien organiza|de quien es|quien hace la fiesta)\b/.test(q))return suelta('Franco y Facundo. Y yo, que pongo el cuerpo.');
  if(etapa==='si'){
   if(/^(si|voy|vamos|dale|obvio)$/.test(q))return suelta('Ya sé. Nos vemos en el agua.');
