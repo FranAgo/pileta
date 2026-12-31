@@ -55,7 +55,8 @@ button{cursor:pointer;min-height:44px}
 .ofendida .luz{transform:scaleY(.28)}.triste .luz{opacity:.45;transform:translateY(5px) scale(.8)}
 .corto .abajo:has(input:focus) #ops{display:none}.corto form{margin-top:0}
 .corto .top{padding-block:5px}.corto #cara{width:40px;height:40px}
-form #verdatos{background:var(--sol);border-radius:99px;padding:0 18px;font-weight:700;width:auto;height:46px}
+dialog .btn{margin-bottom:10px}
+form #verdatos{background:var(--sol);border-radius:99px;white-space:nowrap;padding:0 15px;font-weight:700;width:auto;height:46px}
 #zona{flex:1;position:relative;overflow:hidden;background:radial-gradient(circle at 84% 13%,#fff6cf 0 20px,#fff6cf00 21px),radial-gradient(circle at 12% 22%,#fff 0 1.5px,#fff0 2px),radial-gradient(circle at 34% 8%,#fff 0 1px,#fff0 2px),radial-gradient(circle at 58% 27%,#fff 0 1.5px,#fff0 2px),radial-gradient(circle at 71% 44%,#fff 0 1px,#fff0 2px),radial-gradient(circle at 22% 52%,#fff 0 1px,#fff0 2px),radial-gradient(circle at 92% 38%,#fff 0 1.5px,#fff0 2px),linear-gradient(var(--noche),#1f4d78)}
 .chispa{position:absolute;width:7px;height:7px;margin:-3px;border-radius:50%;pointer-events:none;animation:chispa .9s cubic-bezier(.1,.7,.4,1) forwards}
 @keyframes chispa{from{transform:none}70%{opacity:1}to{transform:translate(var(--x),var(--y)) scale(.3);opacity:0}}
@@ -109,7 +110,7 @@ dl{margin:16px 0 18px;display:grid;grid-template-columns:auto 1fr;gap:8px 14px}d
 <div id="msgs" role="log" aria-live="polite"></div>
 </div>
 <div class="abajo"><div id="ops"></div>
-<form id="f"><button type="button" id="verdatos">Datos</button><label for="txt" class="sr">Escribile a la pileta</label><input id="txt" type="text" maxlength="120" autocomplete="off" enterkeyhint="send" placeholder="O escribile algo"><button type="submit" aria-label="Enviar mensaje"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M3 11h14M11 5l6 6-6 6" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button></form></div>
+<form id="f"><button type="button" id="verdatos">Datos y link</button><label for="txt" class="sr">Escribile a la pileta</label><input id="txt" type="text" maxlength="120" autocomplete="off" enterkeyhint="send" placeholder="Escribile algo"><button type="submit" aria-label="Enviar mensaje"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M3 11h14M11 5l6 6-6 6" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button></form></div>
 </main>
 <dialog id="datos" aria-labelledby="dt"><h2 id="dt">Pool party de fin de año</h2><div id="lista"></div><button type="button" id="cerrar">Volver con la pileta</button><button type="button" id="denuevo">Empezar de nuevo</button></dialog>
 
@@ -455,7 +456,7 @@ const primero=[
  [/\b(boleta|tarifas?|gas|inflacion|aumento|naftas?)\b/,'No me hagas hablar de la boleta del gas.'],
  [/\b(mar del plata|mardel|pinamar|gesell|carilo|brasil|caribe|miami|punta del este|florianopolis)\b/,'Tanta ruta para meterte en agua fría. Yo estoy climatizada.'],
  [/\b(mentira|mentis|mentirosa|posta|en serio|de verdad)\b/,'Soy transparente. Literal.'],
- [/\b(cual es la clave|ayuda|help|socorro|auxilio|no entiendo)\b/,'Tocá Datos, que está todo. Si te estás ahogando, soltá el celular.'],
+ [/\b(cual es la clave|ayuda|help|socorro|auxilio|no entiendo)\b/,'Tocá «Datos y link», que está todo. Si te estás ahogando, soltá el celular.'],
  [/\b(estas ahi|contesta|responde|me ignoras|me clavaste|visto)\b/,'Acá estoy. No me puedo ir ni aunque quiera.'],
  [/\b(callate|basta|pesada|molesta|insoportable|hincha\w*)\b/,'Me callo. Pero sigo acá, mirándote.'],
  [/\b(perdon|perdoname|disculpa|disculpame|sorry)\b/,'Ya está. El agua lava todo.'],
@@ -570,7 +571,7 @@ async function habla(k,antes=[]){const t=++turno;etapa=k;ops.innerHTML='';traba(
 async function suelta(m){const t=turno;traba(true);if(await dice([].concat(m),t)){traba(false);reloj()}}
 
 /* Agregado: si te quedás callado, lo nota (una sola vez) */
-function reloj(){clearTimeout(quieto);if(!yaPenso&&etapa!=='si')quieto=setTimeout(()=>{if(ocupada||$('#txt').value||$('#datos').open)return reloj();yaPenso=true;suelta('Te leo pensar.')},20000)}
+function reloj(){clearTimeout(quieto);if(!yaPenso&&etapa!=='si')quieto=setTimeout(()=>{if(ocupada||$('#txt').value||$('#datos').open)return reloj();yaPenso=true;suelta('Te leo pensar. Si estás apurado, tocá «Datos y link» y listo.')},20000)}
 
 const eco=['¿{}? Primera vez que me lo piden. Y mirá que me pidieron cosas.','De «{}» no sé nada. De cloro, lo que quieras.','«{}». Me lo llevo al fondo y lo pienso.','Le pregunté al filtro por «{}». Hizo un ruido raro.','No me enseñaron «{}». Me enseñaron a estar quieta.','¿Y qué tiene que ver «{}» con una pileta climatizada?'];
 const hondas=['Qué pregunta para hacerle a algo que se tapa con una lona.','Eso lo charlamos a las 4 de la mañana, con los dedos arrugados.','Sí. No. ¿Cuál era la pregunta?','Me lo preguntás como si tuviera estudios.','Buena pregunta. La respuesta está en lo hondo, y no pienso bajar.','No tengo respuesta, pero tengo agua tibia. Algo es algo.'];
@@ -623,7 +624,7 @@ const alTocar=()=>{if(cosq<toques.length)return toques[cosq++];if(!mazo.length)m
 $('#cara').onclick=()=>{if(!ocupada)suelta(alTocar())};
 
 document.addEventListener('click',e=>{const b=e.target.closest('[data-grupo]');if(!b)return;if(FIESTA.grupo)location.href=FIESTA.grupo;else b.textContent='Acá se abre tu grupo (muestra)'});
-$('#lista').innerHTML=`<div class="clave"><b>${FIESTA.corta}</b>${FIESTA.aclara}<b>${FIESTA.donde}</b>En ${FIESTA.casa}</div>${REGLAS.h}<dl><dt>Llevar</dt><dd>Bebida, toalla, ropa para cambiarte y una bolsa para la ropa mojada</dd><dt>Agua</dt><dd>Climatizada</dd></dl>`;
+$('#lista').innerHTML=`<div class="clave"><b>${FIESTA.corta}</b>${FIESTA.aclara}<b>${FIESTA.donde}</b>En ${FIESTA.casa}</div>${GRUPO}${REGLAS.h}<dl><dt>Llevar</dt><dd>Bebida, toalla, ropa para cambiarte y una bolsa para la ropa mojada</dd><dt>Agua</dt><dd>Climatizada</dd></dl>`;
 $('#verdatos').onclick=()=>$('#datos').showModal();
 $('#cerrar').onclick=()=>$('#datos').close();
 $('#datos').onclick=e=>{if(e.target===$('#datos'))$('#datos').close()};
